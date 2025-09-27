@@ -1,0 +1,36 @@
+# Node
+node_modules/
+.env
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Model files
+model/*.pkl
+
+# Environment
+.env
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Misc
+*.swp
+*.swo
+
+# VSCode
+.vscode/
+
+# Others
+*.bak
+*.tmp
+
+# Package lock
+package-lock.json

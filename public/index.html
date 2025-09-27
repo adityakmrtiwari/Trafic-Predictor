@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Traffic Volume Prediction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* --- CSS Variables: Modern Serenity Theme (Light Mode) --- */
+    :root {
+      --bg-color: #f0f2f5; /* Light Grey Background */
+      --surface-color: #ffffff; /* White Card Background */
+      --primary-text-color: #333333; /* Dark Grey Text */
+      --secondary-text-color: #666666; /* Medium Grey Text */
+      --primary-accent: #3498db; /* Soft Blue */
+      --secondary-accent: #2ecc71; /* Fresh Green */
+      --warm-accent: #e67e22; /* Warm Orange for highlights */
+      --border-color: #e0e0e0; /* Light Grey Border */
+      --error-color: #e74c3c; /* Red for errors */
+      --shadow-light: rgba(0, 0, 0, 0.08);
+      --shadow-hover: rgba(0, 0, 0, 0.15);
+      --font-family: 'Poppins', sans-serif;
+    }
+
+    /* --- Global Reset & Base Styles --- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg-color);
+      color: var(--primary-text-color);
+      line-height: 1.6;
+    }
+
+    /* --- Header & Navigation --- */
+    header {
+      background-color: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 18px 40px;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px var(--shadow-light);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    header h1 {
+      font-size: 2em;
+      font-weight: 700;
+      color: var(--primary-text-color);
+    }
+
+    nav { display: flex; gap: 30px; }
+    nav a {
+      text-decoration: none;
+      color: var(--secondary-text-color);
+      font-weight: 600;
+      position: relative;
+      padding-bottom: 5px;
+      transition: color 0.3s ease;
+    }
+    nav a::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 3px;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--primary-accent);
+      transition: width 0.3s ease;
+    }
+    nav a:hover { color: var(--primary-accent); }
+    nav a:hover::after { width: 100%; }
+
+    main { padding-top: 100px; } /* Adjusted padding for smaller header */
+
+    /* --- Content Containers & Sections --- */
+    .container, section {
+      background-color: var(--surface-color);
+      max-width: 800px;
+      margin: 30px auto; /* Slightly less margin for tighter feel */
+      border-radius: 12px;
+      padding: 35px; /* Slightly less padding */
+      border: 1px solid var(--border-color);
+      box-shadow: 0 5px 15px var(--shadow-light);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .container:hover, section:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px var(--shadow-hover);
+    }
+    
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 2.1em;
+      font-weight: 700;
+      color: var(--primary-text-color);
+    }
+
+    h3 {
+        color: var(--primary-accent);
+        margin-top: 20px;
+        margin-bottom: 12px;
+        font-size: 1.4em;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 6px;
+    }
+
+    /* --- Form Styling --- */
+    .input-group {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    label {
+      width: 45%;
+      font-weight: 600;
+      color: var(--secondary-text-color);
+    }
+
+    input {
+      width: 50%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 1em;
+      background-color: var(--bg-color);
+      color: var(--primary-text-color);
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary-accent);
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+    
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 15px;
+      font-size: 1.1em;
+      font-weight: 700;
+      color: white;
+      background: linear-gradient(90deg, var(--primary-accent), var(--secondary-accent));
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.3s ease, background 0.3s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(52, 152, 219, 0.3);
+      background: linear-gradient(90deg, var(--secondary-accent), var(--primary-accent));
+    }
+
+    #output {
+      margin-top: 20px;
+      padding: 12px;
+      font-size: 1.2em;
+      font-weight: 600;
+      text-align: center;
+      border-radius: 8px;
+      min-height: 45px;
+      border-width: 1px;
+      border-style: solid;
+    }
+    
+    #output.success {
+        color: var(--secondary-accent);
+        background-color: rgba(46, 204, 113, 0.1);
+        border-color: var(--secondary-accent);
+    }
+    
+    #output.error {
+        color: var(--error-color);
+        background-color: rgba(231, 76, 60, 0.1);
+        border-color: var(--error-color);
+    }
+    
+    /* --- "About" & "Team" Section Specifics --- */
+    section ul { list-style: none; padding-left: 0; }
+    section li {
+        position: relative;
+        padding-left: 25px;
+        margin-bottom: 8px;
+        color: var(--secondary-text-color);
+    }
+    section li::before {
+        content: '▪'; /* Unicode square bullet */
+        position: absolute;
+        left: 0;
+        color: var(--warm-accent);
+        font-weight: bold;
+        font-size: 1.2em;
+        line-height: 1;
+    }
+    section p { color: var(--secondary-text-color); }
+    section a {
+        color: var(--primary-accent);
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s, text-decoration 0.3s;
+    }
+    section a:hover {
+        color: var(--warm-accent);
+        text-decoration: underline;
+    }
+
+    .team-grid {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 25px; /* Slightly reduced gap */
+      margin-top: 20px;
+    }
+
+    .member {
+      text-align: center;
+      background: var(--bg-color); /* Light background for members too */
+      padding: 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 3px 10px var(--shadow-light);
+      transition: transform 0.3s, box-shadow 0.3s;
+      width: 180px; /* Slightly smaller member cards */
+    }
+    .member:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 15px var(--shadow-hover);
+    }
+    .member img {
+      width: 90px; /* Smaller images */
+      height: 90px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--warm-accent);
+      margin-bottom: 12px;
+    }
+    .member h4 { font-size: 1.1em; margin-bottom: 4px; color: var(--primary-text-color); }
+    .member p { color: var(--secondary-text-color); font-size: 0.9em;}
+
+    /* --- Responsive Design --- */
+    @media (max-width: 768px) {
+      header { flex-direction: column; padding: 15px; gap: 12px; }
+      main { padding-top: 130px; }
+      .input-group { flex-direction: column; align-items: flex-start; gap: 8px; }
+      label, input { width: 100%; }
+      .container, section { margin: 20px auto; padding: 25px; }
+      h2 { font-size: 1.8em; margin-bottom: 20px; }
+      .member { width: 150px; padding: 15px; }
+      .member img { width: 70px; height: 70px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Traffic Predictor</h1>
+    <nav>
+      <a href="#predictor">Predict</a>
+      <a href="#about">About</a>
+      <a href="#team">Team</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="predictor" class="container">
+      <h2>Enter Conditions</h2>
+      <div class="input-group">
+        <label for="is_holiday">Is Holiday (0/1):</label>
+        <input type="number" id="is_holiday" min="0" max="1" placeholder="e.g., 1">
+      </div>
+      <div class="input-group">
+        <label for="humidity">Humidity (%):</label>
+        <input type="number" id="humidity" min="0" max="100" placeholder="e.g., 80">
+      </div>
+      <div class="input-group">
+        <label for="wind_speed">Wind Speed (m/s):</label>
+        <input type="number" id="wind_speed" min="0" placeholder="e.g., 2">
+      </div>
+      <div class="input-group">
+        <label for="temperature">Temperature (Kelvin):</label>
+        <input type="number" id="temperature" min="200" placeholder="e.g., 298">
+      </div>
+      <div class="input-group">
+        <label for="weekday">Weekday (1=Mon ... 7=Sun):</label>
+        <input type="number" id="weekday" min="1" max="7" placeholder="e.g., 3">
+      </div>
+      <div class="input-group">
+        <label for="hour">Hour (0–23):</label>
+        <input type="number" id="hour" min="0" max="23" placeholder="e.g., 17">
+      </div>
+      <div class="input-group">
+        <label for="month_day">Day of Month (1–31):</label>
+        <input type="number" id="month_day" min="1" max="31" placeholder="e.g., 15">
+      </div>
+      <div class="input-group">
+        <label for="year">Year:</label>
+        <input type="number" id="year" min="2000" max="2030" placeholder="e.g., 2025">
+      </div>
+      <div class="input-group">
+        <label for="month">Month (1–12):</label>
+        <input type="number" id="month" min="1" max="12" placeholder="e.g., 9">
+      </div>
+      <button onclick="predict()">PREDICT</button>
+      <div id="output"></div>
+    </section>
+
+    <section id="about">
+        <h2>🚦 About the Project</h2>
+        <p>The <strong>Traffic Flow Predictor</strong> is a machine learning web application designed to forecast traffic volume using environmental and temporal data. By inputting factors like weather, date, and time, the model provides an estimated traffic flow, demonstrating how AI can aid in urban planning and travel optimization.</p>
+        <h3>🔍 Key Features</h3>
+        <ul>
+            <li>Interactive web interface for real-time predictions.</li>
+            <li>ML model built using MLPRegressor from scikit-learn.</li>
+            <li>Efficient data scaling with MinMaxScaler for model accuracy.</li>
+            <li>Responsive frontend built with a dynamic, modern UI.</li>
+            <li>Backend powered by a lightweight Node.js server.</li>
+        </ul>
+        <h3>🛠️ Technologies Used</h3>
+        <ul>
+            <li>Python, scikit-learn, & joblib for machine learning.</li>
+            <li>Node.js for the backend server.</li>
+            <li>HTML5 & CSS3 for the user interface.</li>
+        </ul>
+        <h3>📈 Applications</h3>
+        <ul>
+            <li>Urban traffic monitoring and strategic planning.</li>
+            <li>Integration with smart city infrastructure.</li>
+            <li>Optimizing delivery and logistics routes.</li>
+            <li>Enhancing route planning in navigation apps.</li>
+        </ul>
+        <p style="margin-top: 1.5rem; text-align: center;">🔗 View on GitHub: <a href="https://github.com/Harsh-Pratap/traffic-predictor" target="_blank">traffic-predictor</a></p>
+    </section>
+
+    <section id="team">
+      <h2>Our Team</h2>
+      <div class="team-grid">
+        <div class="member">
+          <img src="/public/assets/member1.jpg" alt="Harsh Pratap">
+          <h4>Harsh Pratap</h4>
+          <p>AI/ML Developer</p>
+        </div>
+        <div class="member">
+          <img src="/public/assets/member2.jpg" alt="Aditya Kumar Tiwari">
+          <h4>Aditya Kumar Tiwari</h4>
+          <p>Backend Developer</p>
+        </div>
+        <div class="member">
+          <img src="/public/assets/member3.jpg" alt="Aman Raj">
+          <h4>Aman Raj</h4>
+          <p>Frontend Engineer</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function predict() {
+      const inputs = [
+        'is_holiday', 'humidity', 'wind_speed', 'temperature',
+        'weekday', 'hour', 'month_day', 'year', 'month'
+      ];
+      const outputEl = document.getElementById('output');
+      const inputArray = inputs.map(id => parseFloat(document.getElementById(id).value));
+
+      if (inputArray.some(isNaN)) {
+        outputEl.innerText = "Please enter valid numbers in all fields.";
+        outputEl.className = 'error';
+        return;
+      }
+
+      outputEl.innerText = "Calculating...";
+      outputEl.className = '';
+
+  fetch("http://localhost:3000/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ input: inputArray })
+      })
+      .then(res => {
+          if (!res.ok) { throw new Error(`HTTP error! Status: ${res.status}`); }
+          return res.json();
+      })
+      .then(data => {
+        const predictedVolume = Math.round(data.prediction);
+        outputEl.innerText = "Predicted Traffic Volume: " + predictedVolume;
+        outputEl.className = 'success';
+      })
+      .catch(error => {
+        outputEl.innerText = "Error: Prediction service is unavailable.";
+        outputEl.className = 'error';
+        console.error("Prediction error:", error);
+      });
+    }
+  </script>
+</body>
+</html>
